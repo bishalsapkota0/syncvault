@@ -10,19 +10,21 @@ endif()
 find_package(OpenSSL REQUIRED)
 
 add_executable(syncvault
-  src/main.cpp
+  src/client/main.cpp
   src/common/Hasher.cpp
   src/common/RollingHash.cpp
   src/common/Chunker.cpp
   src/common/Dedup.cpp
 )
-add_executable(bench
-  src/bench.cpp
-  src/common/Hasher.cpp
-  src/common/RollingHash.cpp
-  src/common/Chunker.cpp
-  src/common/Dedup.cpp
-)
-target_link_libraries(bench PRIVATE OpenSSL::Crypto)
-
+target_include_directories(syncvault PRIVATE src)
 target_link_libraries(syncvault PRIVATE OpenSSL::Crypto)
+
+add_executable(bench
+  src/tools/bench.cpp
+  src/common/Hasher.cpp
+  src/common/RollingHash.cpp
+  src/common/Chunker.cpp
+  src/common/Dedup.cpp
+)
+target_include_directories(bench PRIVATE src)
+target_link_libraries(bench PRIVATE OpenSSL::Crypto)
