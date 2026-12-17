@@ -4,3 +4,4 @@ bench
 *.bin
 build/
 vault/
+vault/

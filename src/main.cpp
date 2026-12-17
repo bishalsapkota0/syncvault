@@ -49,5 +49,11 @@ auto onChunks = [](const Chunk& c, const std::vector<char>& data) {
 };
     std::vector<Chunk> dataChunks = chunkFile(p, onChunks);
     //lamda function to handle chunks
+   fs::path recipePath = fs::path("vault/files") / (p.filename().string() + ".manifest");
+   std::ofstream receipeFile(recipePath);
+    for(const auto& chunk : dataChunks){
+        receipeFile<<chunk.hashData<<" "<<chunk.chunkSize<<" "<<chunk.offset<<"\n";
+    }
+    receipeFile.close();
     return 0;
 }
