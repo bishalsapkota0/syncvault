@@ -26,13 +26,22 @@ int main(int argc, char* argv[]) {
     
     std::cout << "absolute path: " << fs::absolute(p) << std::endl;
     std::size_t offset = 0;
-    std::vector<Chunk> dataChunks = chunkFile(p);
+     auto onChunks = [](const Chunk& c, const std::vector<char>& data) {
+        std::cout << "Chunk at offset " << c.offset
+                  << " with size " << c.chunkSize
+                  << " and hash " << c.hashData.substr(0, 12) << "...\n"
+                  <<"Bytes received: " << data.size() << std::endl;
+        // Here you can handle the chunk data, e.g., upload it to a server or save it to disk.
+    };
+    std::vector<Chunk> dataChunks = chunkFile(p, onChunks);
 
     for (const auto& c : dataChunks) {
                 std::cout << "Current Offset " << c.offset
               << " |Chunk Size" << c.chunkSize
               << " |Chunk Hash String : " << c.hashData.substr(0, 12) << "...\n";
     }
+    //lamda function to handle chunks
+   
 
     return 0;
 }

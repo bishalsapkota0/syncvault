@@ -21,7 +21,7 @@ int main(int argc, char*argv[]){
         std::cout<<"File exists: "<<p<<std::endl;
     }
     auto start = chrono::steady_clock::now();
-    std::vector<Chunk> dataChunks = chunkFile(p);
+    std::vector<Chunk> dataChunks = chunkFile(p, [](const Chunk&, const std::vector<char>&) {});
     auto end = chrono::steady_clock::now();
     auto duration = chrono::duration<double>(end - start);
     double second = duration.count();

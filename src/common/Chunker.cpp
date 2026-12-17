@@ -9,7 +9,7 @@ namespace {
     const std::size_t MAX_CHUNK = 65536; //64KB
 }
 
-std::vector<Chunk> chunkFile(const std::filesystem::path& p) {
+std::vector<Chunk> chunkFile(const std::filesystem::path& p, ChunkHandler onChunks) {
     std::vector<Chunk> chunks;
     std::ifstream file(p, std::ios::binary);
     if (!file) {
@@ -27,8 +27,8 @@ std::vector<Chunk> chunkFile(const std::filesystem::path& p) {
         c.chunkSize = current.size();
         c.offset    = offset;
         chunks.push_back(c);
-
         offset += current.size();
+        onChunks(c, current);
         current.clear();
     };
 
