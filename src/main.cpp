@@ -5,6 +5,7 @@
 #include "common/RollingHash.h"
 #include "common/Hasher.h"
 #include "common/Chunker.h"
+#include<fstream>
 namespace fs = std::filesystem;
 
 int main(int argc, char* argv[]) {
@@ -25,23 +26,28 @@ int main(int argc, char* argv[]) {
     }
     
     std::cout << "absolute path: " << fs::absolute(p) << std::endl;
-    std::size_t offset = 0;
-     auto onChunks = [](const Chunk& c, const std::vector<char>& data) {
-        std::cout << "Chunk at offset " << c.offset
-                  << " with size " << c.chunkSize
-                  << " and hash " << c.hashData.substr(0, 12) << "...\n"
-                  <<"Bytes received: " << data.size() << std::endl;
-        // Here you can handle the chunk data, e.g., upload it to a server or save it to disk.
-    };
-    std::vector<Chunk> dataChunks = chunkFile(p, onChunks);
+    fs::create_directories("vault/chunks");
+    fs::create_directories("vault/files");
+    // lambda: save each chunk into vault/chunks/<hash>
+auto onChunks = [](const Chunk& c, const std::vector<char>& data) {
+    auto chunkPath = fs::path("vault/chunks");
+    std::string chunkName = c.hashData;
+    chunkPath /= chunkName;
 
-    for (const auto& c : dataChunks) {
-                std::cout << "Current Offset " << c.offset
-              << " |Chunk Size" << c.chunkSize
-              << " |Chunk Hash String : " << c.hashData.substr(0, 12) << "...\n";
+    // already stored → skip (dedup)
+    if (fs::exists(chunkPath)) {
+        std::cout << "skipped " << c.hashData.substr(0, 12) << "\n";
+        return;
     }
-    //lamda function to handle chunks
-   
 
+    // new chunk → create its file and save the bytes
+    std::ofstream out(chunkPath, std::ios::binary);
+    out.write(data.data(), data.size());
+
+    std::cout << "stored  " << c.hashData.substr(0, 12)
+              << " (" << data.size() << " bytes)\n";
+};
+    std::vector<Chunk> dataChunks = chunkFile(p, onChunks);
+    //lamda function to handle chunks
     return 0;
 }

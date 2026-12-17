@@ -3,3 +3,4 @@ roll
 bench
 *.bin
 build/
+vault/
