@@ -5,3 +5,5 @@ bench
 build/
 vault/
 vault/
+rebuilt*
+*.dmg

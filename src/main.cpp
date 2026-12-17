@@ -13,7 +13,9 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     std::string command = argv[1];
-
+    std::size_t newChunks = 0;
+         std::size_t skippedChunks = 0;
+         std::size_t bytesWritten = 0;
     // ---------------------- UPLOAD --------------------
     if (command == "upload") {
         fs::path p = argv[2];
@@ -24,19 +26,21 @@ int main(int argc, char* argv[]) {
 
         fs::create_directories("vault/chunks");
         fs::create_directories("vault/files");
-
-        auto onChunks = [](const Chunk& c, const std::vector<char>& data) {
+         
+        auto onChunks = [&](const Chunk& c, const std::vector<char>& data) {
             auto chunkPath = fs::path("vault/chunks");
             chunkPath /= c.hashData;
 
             if (fs::exists(chunkPath)) {
+                skippedChunks++;
                 std::cout << "skipped " << c.hashData.substr(0, 12) << "\n";
                 return;
             }
 
             std::ofstream out(chunkPath, std::ios::binary);
             out.write(data.data(), data.size());
-
+            newChunks++;
+            bytesWritten += data.size();
             std::cout << "stored  " << c.hashData.substr(0, 12)
                       << " (" << data.size() << " bytes)\n";
         };
@@ -48,8 +52,12 @@ int main(int argc, char* argv[]) {
         for (const auto& chunk : dataChunks) {
             receipeFile << chunk.hashData << " " << chunk.chunkSize << " " << chunk.offset << "\n";
         }
+         std::cout<<"Uploaded file: "<<argv[2]<<"\n";
+    std::cout<<"Chunks stored: "<<newChunks<<"\n";
+    std::cout<<"Chunks skipped: "<<skippedChunks<<"\n";
+    std::cout<<"Bytes written: "<<bytesWritten<<"\n";
     }
-
+   
     // ---------------------- DOWNLOAD --------------------
     else if (command == "download") {
         if (argc < 4) {
